@@ -1,0 +1,114 @@
+/*
+Java Program Demonstrating Lambda Expressions and Stream Operations
+---------------------------------------------------------------
+This example shows how to use:
+- Lambda expressions for concise function definitions
+- Stream API for filtering, mapping, sorting, reducing, and collecting data
+
+Compile & Run:
+   javac LambdaStreamDemo.java && java LambdaStreamDemo
+*/
+
+import java.util.*;
+import java.util.stream.*;
+
+public class LambdaStreamDemo {
+    public static void main(String[] args) {
+
+        // Sample list of employees
+        List<Employee> employees = Arrays.asList(
+            new Employee(101, "Alice", 70000),
+            new Employee(102, "Bob", 50000),
+            new Employee(103, "Charlie", 90000),
+            new Employee(104, "David", 45000),
+            new Employee(105, "Eve", 80000)
+        );
+
+        System.out.println("--- All Employees ---");
+        employees.forEach(System.out::println);
+
+        // 1️⃣ Filter employees earning more than 60000
+        System.out.println("\nEmployees with salary > 60000:");
+        employees.stream()
+                 .filter(e -> e.getSalary() > 60000)
+                 .forEach(System.out::println);
+
+        // 2️⃣ Map: extract only names
+        System.out.println("\nEmployee Names:");
+        employees.stream()
+                 .map(Employee::getName)
+                 .forEach(System.out::println);
+
+        // 3️⃣ Sort employees by salary descending
+        System.out.println("\nEmployees sorted by salary (descending):");
+        employees.stream()
+                 .sorted((e1, e2) -> Double.compare(e2.getSalary(), e1.getSalary()))
+                 .forEach(System.out::println);
+
+        // 4️⃣ Reduce: total salary of all employees
+        double totalSalary = employees.stream()
+                                      .map(Employee::getSalary)
+                                      .reduce(0.0, Double::sum);
+        System.out.println("\nTotal Salary: " + totalSalary);
+
+        // 5️⃣ Collect: names of high earners into a List
+        List<String> highEarners = employees.stream()
+                                            .filter(e -> e.getSalary() > 60000)
+                                            .map(Employee::getName)
+                                            .collect(Collectors.toList());
+        System.out.println("\nHigh Earners: " + highEarners);
+
+        // 6️⃣ Average salary using stream average()
+        double avgSalary = employees.stream()
+                                    .mapToDouble(Employee::getSalary)
+                                    .average()
+                                    .orElse(0.0);
+        System.out.println("\nAverage Salary: " + avgSalary);
+
+        // 7️⃣ Group employees by salary range
+        System.out.println("\nGrouped by salary range:");
+        Map<String, List<Employee>> grouped = employees.stream().collect(
+            Collectors.groupingBy(e -> {
+                if (e.getSalary() >= 80000) return "High";
+                else if (e.getSalary() >= 60000) return "Medium";
+                else return "Low";
+            })
+        );
+        grouped.forEach((range, list) -> {
+            System.out.println(range + ": " + list);
+        });
+
+        // 8️⃣ Find employee with max salary
+        Employee maxEmp = employees.stream()
+                                   .max(Comparator.comparingDouble(Employee::getSalary))
+                                   .orElse(null);
+        System.out.println("\nHighest Paid Employee: " + maxEmp);
+
+        // 9️⃣ Use anyMatch and allMatch
+        boolean anyHigh = employees.stream().anyMatch(e -> e.getSalary() > 85000);
+        boolean allAbove40k = employees.stream().allMatch(e -> e.getSalary() > 40000);
+        System.out.println("\nAny salary > 85k? " + anyHigh);
+        System.out.println("All salaries > 40k? " + allAbove40k);
+    }
+}
+
+class Employee {
+    private int id;
+    private String name;
+    private double salary;
+
+    public Employee(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getSalary() { return salary; }
+
+    @Override
+    public String toString() {
+        return String.format("[%d] %s - %.2f", id, name, salary);
+    }
+}
